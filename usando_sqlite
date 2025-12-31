@@ -1,0 +1,73 @@
+import sqlite3
+
+conector = sqlite3.connect('produto.db')
+cursor = conector.cursor()
+
+cursor.execute('''
+            create table if not exists produto(
+            id integer primary key autoincrement,
+            nome char(50) not null unique,
+            valor float not null
+            ) ''')
+def insert_produto(nome,valor):
+    
+    try: 
+        comando = 'insert into produto (nome,valor) values ( ?,?)'
+        cursor.execute(comando,(nome,valor))
+        conector.commit()
+        return  f'Produto {nome} inserido com sucesso'
+    except sqlite3.IntegrityError as e:
+        return f'Erro ao inserir produto: {e}'
+    
+def listar_produtos(nome):
+    try:
+        comando = 'select * from produto where nome = ?'
+        cursor.execute(comando,(nome,))
+        produto = cursor.fetchone()
+        return produto
+    except sqlite3.Error as e:
+        return f'Erro ao listar produtos: {e}'
+    
+def atualizar_produto(nome,valor):
+    try:
+        comando = 'update produto set valor = ? where nome = ?'
+        cursor.execute(comando,(valor,nome))
+        conector.commit()
+        return f'Produto {nome} atualizado com sucesso'
+    except sqlite3.Error as e:
+        return f'Erro ao atualizar produto: {e}'
+    
+def deletar_produto(nome):
+    try:
+        comando = 'delete from produto where nome = ?'
+        cursor.execute(comando,(nome,))
+        conector.commit()
+        return f'Produto {nome} foi deletado com sucesso'
+    except sqlite3.Error as e:
+        return f'Erro ao deletar produto: {e}'
+
+def todos_produtos():
+    try:
+        comando = 'select * from produto'
+        cursor.execute(comando)
+        produtos = cursor.fetchall()
+        conector.commit()
+        return produtos
+    except sqlite3.Error as e:
+        return f'Erro ao listar produtos: {e}'
+    
+    
+produto1 = insert_produto('Teclado',200.30)
+print(produto1)
+produto1 = listar_produtos('Teclado')
+print(*produto1)
+produto1 = atualizar_produto('Teclado',300.99)
+print(produto1)
+produto1 = deletar_produto('Teclado')
+
+todos = todos_produtos()
+for i in todos_produtos():
+    print(*i)
+
+cursor.close()
+conector.close()
