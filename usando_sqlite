@@ -63,7 +63,7 @@ produto1 = listar_produtos('Teclado')
 print(*produto1)
 produto1 = atualizar_produto('Teclado',300.99)
 print(produto1)
-produto1 = deletar_produto('Teclado')
+produto1 = deletar_produto('Teclado') 
 
 todos = todos_produtos()
 for i in todos_produtos():
